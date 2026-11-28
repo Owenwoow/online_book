@@ -1,0 +1,15 @@
+{
+  "name": "gu-zhen-ren-reader",
+  "version": "1.0.0",
+  "private": true,
+  "description": "纯静态《蛊真人》多端阅读器（支持 GitHub Pages 自动部署与 GitHub 云同步）",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "preview": "node scripts/dev.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

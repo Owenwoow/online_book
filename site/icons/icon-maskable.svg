@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#1b1815"/>
+  <rect x="128" y="118" width="256" height="276" rx="22" fill="#9e3d2b"/>
+  <rect x="144" y="134" width="224" height="244" rx="12" fill="none" stroke="#f6efe2" stroke-opacity="0.78" stroke-width="5"/>
+  <text x="256" y="294" text-anchor="middle" fill="#f6efe2" font-family="'Songti SC','STSong','Noto Serif SC',serif" font-size="168" font-weight="700">蛊</text>
+</svg>

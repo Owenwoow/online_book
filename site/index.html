@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper" data-mode="scroll">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f1e6" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="蛊真人" />
+  <meta name="description" content="《蛊真人》纯静态多端阅读器，支持桌面、手机、平板舒适阅读与 GitHub 云同步" />
+  <title>蛊真人 · 在线阅读器</title>
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./css/themes.css?v=__BUILD_VERSION__" />
+  <link rel="stylesheet" href="./css/base.css?v=__BUILD_VERSION__" />
+  <link rel="stylesheet" href="./css/reader.css?v=__BUILD_VERSION__" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Progress Hairline -->
+    <div class="top-progress-track" aria-hidden="true">
+      <div id="top-progress-fill" class="top-progress-fill"></div>
+    </div>
+
+    <!-- Top Navigation Bar (auto-hides in immersive reading) -->
+    <header id="top-bar" class="top-bar chrome-bar" role="banner">
+      <div class="top-bar-left">
+        <button id="btn-toc" class="icon-btn" title="目录 (T)" aria-label="打开目录">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="15" y2="12"/><line x1="4" y1="18" x2="18" y2="18"/></svg>
+          <span class="btn-label">目录</span>
+        </button>
+        <button id="btn-book-info" class="book-title-btn" title="书籍详情与阅读统计">
+          <span class="book-seal">蛊</span>
+          <span class="book-title-meta">
+            <span id="header-book-title" class="book-title-text">蛊真人</span>
+            <span id="header-chapter-title" class="chapter-subtitle-text">加载中…</span>
+          </span>
+        </button>
+      </div>
+      <div class="top-bar-right">
+        <button id="btn-search" class="icon-btn" title="搜索 (F)" aria-label="搜索">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button id="btn-bookmark" class="icon-btn" title="添加/移除本章书签 (B)" aria-label="书签">
+          <svg id="icon-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </button>
+        <button id="btn-tts" class="icon-btn hide-mobile" title="听书朗读" aria-label="听书朗读">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+        </button>
+        <button id="btn-sync" class="icon-btn sync-trigger hide-mobile" title="GitHub 云同步" aria-label="GitHub 云同步">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6"/><path d="M2.5 22v-6h6"/><path d="M2 11.5a10 10 0 0 1 18.8-4.3L21.5 8"/><path d="M22 12.5a10 10 0 0 1-18.8 4.2L2.5 16"/></svg>
+          <span id="sync-status-dot" class="sync-dot" data-state="idle"></span>
+        </button>
+        <button id="btn-theme-quick" class="icon-btn" title="切换日间/夜间模式 (D)" aria-label="切换夜间模式">
+          <svg id="icon-theme-quick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button id="btn-settings" class="icon-btn hide-mobile" title="排版与阅读设置 (S)" aria-label="设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout: Optional Desktop Pinned Sidebar + Reader Viewport -->
+    <div class="workspace">
+      <!-- Backdrop for drawers / modals -->
+      <div id="backdrop" class="backdrop" hidden></div>
+
+      <!-- Left Drawer: TOC / Bookmarks & Highlights -->
+      <aside id="drawer-toc" class="drawer drawer-left" aria-label="目录与书签" hidden>
+        <div class="drawer-header">
+          <div class="segmented-tabs" role="tablist">
+            <button class="seg-tab active" data-toc-tab="chapters" role="tab" aria-selected="true">目录</button>
+            <button class="seg-tab" data-toc-tab="bookmarks" role="tab" aria-selected="false">书签与笔记</button>
+            <button class="seg-tab" data-toc-tab="history" role="tab" aria-selected="false">最近阅读</button>
+          </div>
+          <div class="drawer-header-actions">
+            <button id="btn-pin-toc" class="icon-btn small desktop-only" title="固定/取消固定侧边目录">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
+            </button>
+            <button class="icon-btn small drawer-close" data-close="drawer-toc" aria-label="关闭目录">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Chapters -->
+        <div id="toc-panel-chapters" class="drawer-panel active">
+          <div class="toc-toolbar">
+            <div class="search-input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+              <input id="toc-filter-input" type="search" placeholder="筛选章节标题或序号…" autocomplete="off" />
+            </div>
+            <button id="btn-toc-locate" class="chip-btn" title="定位到当前章">当前</button>
+            <button id="btn-toc-reverse" class="chip-btn" title="切换正序/倒序">正序</button>
+          </div>
+          <div class="toc-stats-bar">
+            <span id="toc-stats-text"></span>
+            <button id="btn-toc-toggle-all" class="toc-inline-action" type="button">全部展开</button>
+          </div>
+          <div id="toc-vol-pills" class="toc-vol-pills" aria-label="快速切换卷"></div>
+          <div id="toc-list" class="toc-list" role="navigation"></div>
+        </div>
+
+        <!-- Tab 2: Bookmarks & Highlights -->
+        <div id="toc-panel-bookmarks" class="drawer-panel" hidden>
+          <div class="sub-filter-bar">
+            <button class="chip-btn active" data-bm-filter="all">全部</button>
+            <button class="chip-btn" data-bm-filter="bookmark">章节书签</button>
+            <button class="chip-btn" data-bm-filter="highlight">划线与笔记</button>
+          </div>
+          <div id="bookmarks-list" class="bookmarks-list"></div>
+        </div>
+
+        <!-- Tab 3: Recent History -->
+        <div id="toc-panel-history" class="drawer-panel" hidden>
+          <div id="history-list" class="bookmarks-list"></div>
+        </div>
+      </aside>
+
+      <!-- Main Reading Stage -->
+      <main id="reader-stage" class="reader-stage" tabindex="-1">
+        <!-- Loading State -->
+        <div id="loading-overlay" class="loading-overlay">
+          <div class="loading-seal">蛊</div>
+          <div class="loading-text">正在展开书卷…</div>
+        </div>
+
+        <!-- Scroll Mode Container -->
+        <div id="scroll-viewport" class="scroll-viewport">
+          <article id="scroll-article" class="reader-article" aria-live="polite"></article>
+          <nav id="chapter-end-nav" class="chapter-end-nav" aria-label="章节切换">
+            <button id="btn-prev-chapter-end" class="nav-card-btn">
+              <span class="nav-card-dir">上一章</span>
+              <span id="prev-chapter-label" class="nav-card-title">—</span>
+            </button>
+            <button id="btn-next-chapter-end" class="nav-card-btn primary">
+              <span class="nav-card-dir">下一章</span>
+              <span id="next-chapter-label" class="nav-card-title">—</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Paginated Mode Container -->
+        <div id="paginated-viewport" class="paginated-viewport" hidden>
+          <div id="paginated-track" class="paginated-track">
+            <article id="paginated-article" class="reader-article paginated-article"></article>
+          </div>
+          <!-- Touch & Click Zones for Paginated Mode -->
+          <div class="tap-zones" aria-hidden="true">
+            <div class="tap-zone tap-left" data-tap="prev"></div>
+            <div class="tap-zone tap-center" data-tap="toggle-ui"></div>
+            <div class="tap-zone tap-right" data-tap="next"></div>
+          </div>
+        </div>
+
+        <!-- Subtle Persistent Reading Status Footer -->
+        <footer id="reading-footer" class="reading-footer">
+          <span id="footer-left" class="footer-left">蛊真人</span>
+          <span id="footer-center" class="footer-center"></span>
+          <span id="footer-right" class="footer-right">0%</span>
+        </footer>
+
+        <!-- Desktop Floating Quick Actions (visible when chrome is hidden on wide screens) -->
+        <div id="desktop-rail" class="desktop-rail desktop-only">
+          <button class="rail-btn" data-action="toc" title="目录 (T)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="15" y2="12"/><line x1="4" y1="18" x2="18" y2="18"/></svg>
+          </button>
+          <button class="rail-btn" data-action="prev" title="上一章 / 上一页 (←)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="rail-btn" data-action="next" title="下一章 / 下一页 (→)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <button class="rail-btn" data-action="settings" title="阅读设置 (S)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h16M7 16l5-12 5 12M9 12h6"/></svg>
+          </button>
+          <button class="rail-btn" data-action="sync" title="GitHub 云同步">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21.5 2v6h-6"/><path d="M2.5 22v-6h6"/><path d="M2 11.5a10 10 0 0 1 18.8-4.3L21.5 8"/><path d="M22 12.5a10 10 0 0 1-18.8 4.2L2.5 16"/></svg>
+          </button>
+          <button class="rail-btn" data-action="top" title="回到顶部">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="18 15 12 9 6 15"/></svg>
+          </button>
+        </div>
+      </main>
+    </div>
+
+    <!-- Bottom Control Dock (auto-hides in immersive reading) -->
+    <nav id="bottom-bar" class="bottom-bar chrome-bar" aria-label="阅读控制栏">
+      <div class="bottom-progress-row">
+        <button id="btn-prev-ch" class="text-btn" title="上一章">上一章</button>
+        <div class="slider-wrap">
+          <input id="chapter-slider" type="range" min="0" max="100" value="0" aria-label="章节进度" />
+          <div id="slider-tooltip" class="slider-tooltip" hidden></div>
+        </div>
+        <button id="btn-next-ch" class="text-btn" title="下一章">下一章</button>
+      </div>
+      <div class="bottom-actions-row">
+        <button class="dock-btn" data-action="toc">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="15" y2="12"/><line x1="4" y1="18" x2="18" y2="18"/></svg>
+          <span>目录</span>
+        </button>
+        <button class="dock-btn" data-action="mode">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span id="dock-mode-label">滚动</span>
+        </button>
+        <button class="dock-btn" data-action="tts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          <span>听书</span>
+        </button>
+        <button class="dock-btn" data-action="sync">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21.5 2v6h-6"/><path d="M2.5 22v-6h6"/><path d="M2 11.5a10 10 0 0 1 18.8-4.3L21.5 8"/><path d="M22 12.5a10 10 0 0 1-18.8 4.2L2.5 16"/></svg>
+          <span>同步</span>
+        </button>
+        <button class="dock-btn" data-action="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h16M7 16l5-12 5 12M9 12h6"/></svg>
+          <span>排版</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- TTS Floating Mini Player -->
+    <div id="tts-bar" class="tts-bar" hidden>
+      <div class="tts-info">
+        <span class="tts-pulse"></span>
+        <span id="tts-status-text">朗读中…</span>
+      </div>
+      <div class="tts-controls">
+        <button id="tts-prev" class="icon-btn small" title="上一段">‹</button>
+        <button id="tts-toggle" class="icon-btn small primary" title="暂停/继续">⏸</button>
+        <button id="tts-next" class="icon-btn small" title="下一段">›</button>
+        <select id="tts-rate" class="mini-select" aria-label="语速">
+          <option value="0.8">0.8x</option>
+          <option value="1" selected>1.0x</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+          <option value="1.75">1.75x</option>
+          <option value="2">2.0x</option>
+        </select>
+        <button id="tts-stop" class="icon-btn small" title="关闭听书">✕</button>
+      </div>
+    </div>
+
+    <!-- Paragraph Action Popover (Highlight / Note / Copy / TTS from here) -->
+    <div id="para-popover" class="para-popover" hidden role="menu">
+      <div class="hl-colors">
+        <button class="hl-swatch" data-hl-color="gold" title="琥珀金划线"></button>
+        <button class="hl-swatch" data-hl-color="jade" title="青玉划线"></button>
+        <button class="hl-swatch" data-hl-color="crimson" title="朱砂划线"></button>
+        <button class="hl-swatch" data-hl-color="violet" title="紫檀划线"></button>
+        <button class="hl-swatch clear" data-hl-color="none" title="清除划线">✕</button>
+      </div>
+      <div class="para-popover-divider"></div>
+      <button class="popover-btn" data-para-action="note">笔记</button>
+      <button class="popover-btn" data-para-action="tts">从这听</button>
+      <button class="popover-btn" data-para-action="copy">复制</button>
+    </div>
+
+    <!-- Settings Drawer (Right on Desktop, Bottom Sheet on Mobile) -->
+    <aside id="drawer-settings" class="drawer drawer-right sheet-mobile" aria-label="阅读设置" hidden>
+      <div class="drawer-header">
+        <h3>阅读与排版设置</h3>
+        <button class="icon-btn small drawer-close" data-close="drawer-settings" aria-label="关闭设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body settings-body">
+        <!-- Theme Selection -->
+        <section class="setting-group">
+          <div class="setting-label-row">
+            <label>阅读主题</label>
+            <label class="toggle-inline">
+              <input id="opt-follow-system" type="checkbox" />
+              <span>跟随系统深浅色</span>
+            </label>
+          </div>
+          <div id="theme-swatches" class="theme-swatches">
+            <button class="theme-chip" data-theme-val="paper"><span class="swatch" style="background:#f6f1e6;color:#2d2721">宣</span><span>宣纸</span></button>
+            <button class="theme-chip" data-theme-val="light"><span class="swatch" style="background:#f9fafb;color:#1e2329">白</span><span>素白</span></button>
+            <button class="theme-chip" data-theme-val="sage"><span class="swatch" style="background:#e6f0e6;color:#1e3124">青</span><span>护眼</span></button>
+            <button class="theme-chip" data-theme-val="amber"><span class="swatch" style="background:#f2e4c8;color:#3b2c1a">暖</span><span>羊皮</span></button>
+            <button class="theme-chip" data-theme-val="dark"><span class="swatch" style="background:#17191e;color:#c8cdd6">墨</span><span>深墨</span></button>
+            <button class="theme-chip" data-theme-val="oled"><span class="swatch" style="background:#08090b;color:#a9b0bc">玄</span><span>纯黑</span></button>
+          </div>
+        </section>
+
+        <!-- Reading Mode -->
+        <section class="setting-group">
+          <label>阅读模式</label>
+          <div class="segmented-control" id="opt-mode-group">
+            <button class="seg-option" data-mode-val="scroll">上下滚动</button>
+            <button class="seg-option" data-mode-val="paginated">左右翻页</button>
+          </div>
+          <div id="paginated-cols-row" class="setting-inline-row" style="margin-top:10px" hidden>
+            <span>宽屏分栏</span>
+            <div class="segmented-control compact" id="opt-cols-group">
+              <button class="seg-option" data-cols-val="1">单栏</button>
+              <button class="seg-option" data-cols-val="2">双栏对开</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Font Family -->
+        <section class="setting-group">
+          <label>字体风格</label>
+          <div class="segmented-control" id="opt-font-group">
+            <button class="seg-option" data-font-val="serif">宋体</button>
+            <button class="seg-option" data-font-val="sans">黑体</button>
+            <button class="seg-option" data-font-val="kai">楷体</button>
+            <button class="seg-option" data-font-val="system">系统</button>
+          </div>
+        </section>
+
+        <!-- Font Size -->
+        <section class="setting-group">
+          <div class="setting-label-row">
+            <label for="opt-font-size">字号</label>
+            <span id="val-font-size" class="setting-val">19px</span>
+          </div>
+          <div class="stepper-slider">
+            <button id="btn-font-dec" class="chip-btn">A-</button>
+            <input id="opt-font-size" type="range" min="14" max="32" step="1" value="19" />
+            <button id="btn-font-inc" class="chip-btn">A+</button>
+          </div>
+        </section>
+
+        <!-- Line Height -->
+        <section class="setting-group">
+          <div class="setting-label-row">
+            <label for="opt-line-height">行距</label>
+            <span id="val-line-height" class="setting-val">1.85</span>
+          </div>
+          <input id="opt-line-height" type="range" min="1.4" max="2.4" step="0.05" value="1.85" />
+        </section>
+
+        <!-- Paragraph Spacing -->
+        <section class="setting-group">
+          <div class="setting-label-row">
+            <label for="opt-para-spacing">段距</label>
+            <span id="val-para-spacing" class="setting-val">0.85em</span>
+          </div>
+          <input id="opt-para-spacing" type="range" min="0.3" max="1.6" step="0.05" value="0.85" />
+        </section>
+
+        <!-- Content Width (Desktop / Tablet) -->
+        <section class="setting-group">
+          <div class="setting-label-row">
+            <label for="opt-max-width">正文宽度（桌面/平板）</label>
+            <span id="val-max-width" class="setting-val">760px</span>
+          </div>
+          <input id="opt-max-width" type="range" min="580" max="1080" step="20" value="760" />
+        </section>
+
+        <!-- Typography Toggles -->
+        <section class="setting-group">
+          <div class="setting-toggle-row">
+            <span>首行缩进（两字符）</span>
+            <input id="opt-indent" type="checkbox" class="switch" checked />
+          </div>
+          <div class="setting-toggle-row">
+            <span>两端对齐</span>
+            <input id="opt-justify" type="checkbox" class="switch" checked />
+          </div>
+          <div class="setting-toggle-row">
+            <span>底部显示时钟与进度</span>
+            <input id="opt-show-footer" type="checkbox" class="switch" checked />
+          </div>
+          <div class="setting-toggle-row">
+            <span>离线阅读缓存</span>
+            <button id="btn-open-offline" class="chip-btn">管理缓存</button>
+          </div>
+        </section>
+
+        <section class="setting-group">
+          <button id="btn-reset-settings" class="btn-secondary full-width">恢复默认排版设置</button>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Search Modal -->
+    <div id="modal-search" class="modal" role="dialog" aria-modal="true" aria-label="搜索" hidden>
+      <div class="modal-card modal-large">
+        <div class="modal-header">
+          <h3>搜索书籍内容</h3>
+          <button class="icon-btn small drawer-close" data-close="modal-search" aria-label="关闭">✕</button>
+        </div>
+        <div class="modal-body search-modal-body">
+          <div class="search-form-row">
+            <input id="search-query-input" type="search" placeholder="输入关键词（如：春秋蝉、古月山寨、天庭…）" autocomplete="off" />
+            <button id="btn-run-search" class="btn-primary">搜索</button>
+          </div>
+          <div class="search-scope-row">
+            <label class="radio-chip"><input type="radio" name="search-scope" value="toc" checked /><span>章节标题（瞬时）</span></label>
+            <label class="radio-chip"><input type="radio" name="search-scope" value="volume" /><span>当前卷全文</span></label>
+            <label class="radio-chip"><input type="radio" name="search-scope" value="all" /><span>全书全文（799万字）</span></label>
+          </div>
+          <div id="search-progress-wrap" class="search-progress-wrap" hidden>
+            <div class="progress-bar-bg"><div id="search-progress-fill" class="progress-bar-fill"></div></div>
+            <div class="search-progress-meta">
+              <span id="search-progress-text">搜索中…</span>
+              <button id="btn-cancel-search" class="text-btn danger">停止</button>
+            </div>
+          </div>
+          <div id="search-results" class="search-results"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GitHub Cloud Sync Modal -->
+    <div id="modal-sync" class="modal" role="dialog" aria-modal="true" aria-label="GitHub 云同步" hidden>
+      <div class="modal-card modal-large">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <h3>GitHub 云同步</h3>
+            <span id="sync-badge" class="status-badge">未配置</span>
+          </div>
+          <button class="icon-btn small drawer-close" data-close="modal-sync" aria-label="关闭">✕</button>
+        </div>
+        <div class="modal-body sync-modal-body">
+          <div class="segmented-tabs" id="sync-tabs">
+            <button class="seg-tab active" data-sync-tab="config">账号与同步</button>
+            <button class="seg-tab" data-sync-tab="pair">跨设备配对</button>
+            <button class="seg-tab" data-sync-tab="backup">本地备份</button>
+          </div>
+
+          <!-- Sync Tab 1: Config -->
+          <div id="sync-panel-config" class="sync-panel active">
+            <div class="info-callout">
+              <strong>纯前端直连 GitHub API：</strong>您的 Token 仅保存在当前浏览器本地 <code>localStorage</code>，直接与 <code>api.github.com</code> 通信，不经过任何第三方服务器。支持在电脑、手机和平板间自动同步<strong>段落级阅读进度、书签、划线笔记、阅读时长统计</strong>。
+            </div>
+
+            <div class="form-field">
+              <label>同步存储方式</label>
+              <div class="segmented-control" id="sync-provider-group">
+                <button class="seg-option active" data-provider="gist">私有 Gist（推荐，自动发现）</button>
+                <button class="seg-option" data-provider="repo">私有仓库文件（Fine-grained PAT）</button>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="sync-token">GitHub Personal Access Token (PAT)</label>
+              <div class="input-with-btn">
+                <input id="sync-token" type="password" placeholder="ghp_... 或 github_pat_..." autocomplete="off" />
+                <button id="btn-toggle-token" class="chip-btn" type="button">显示</button>
+              </div>
+              <small id="sync-token-hint" class="field-hint">
+                前往 <a href="https://github.com/settings/tokens/new?scopes=gist&description=GuZhenRen-Reader-Sync" target="_blank" rel="noopener">GitHub 生成 Classic Token</a>，仅勾选 <code>gist</code> 权限即可。
+              </small>
+            </div>
+
+            <!-- Gist specific fields -->
+            <div id="sync-gist-fields">
+              <div class="form-field">
+                <label for="sync-gist-id">Gist ID（留空则自动查找或创建私有 Gist）</label>
+                <input id="sync-gist-id" type="text" placeholder="留空即可，首次同步自动关联" autocomplete="off" />
+              </div>
+            </div>
+
+            <!-- Repo specific fields -->
+            <div id="sync-repo-fields" hidden>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="sync-repo-owner">仓库所有者 (Owner)</label>
+                  <input id="sync-repo-owner" type="text" placeholder="例如：your-username" />
+                </div>
+                <div class="form-field">
+                  <label for="sync-repo-name">仓库名 (Repo)</label>
+                  <input id="sync-repo-name" type="text" placeholder="例如：reading-sync" />
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="sync-repo-branch">分支 (Branch)</label>
+                  <input id="sync-repo-branch" type="text" value="main" placeholder="main" />
+                </div>
+                <div class="form-field">
+                  <label for="sync-repo-path">文件路径</label>
+                  <input id="sync-repo-path" type="text" value="gu-zhen-ren-sync.json" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="sync-device-name">当前设备名称（便于多端识别）</label>
+              <input id="sync-device-name" type="text" placeholder="例如：办公室电脑 / iPhone / iPad" />
+            </div>
+
+            <div class="setting-toggle-row">
+              <span>自动云同步（启动、切回页面及翻章时）</span>
+              <input id="sync-auto-enabled" type="checkbox" class="switch" checked />
+            </div>
+            <div class="setting-toggle-row">
+              <span>跨设备同步排版设置（字号/主题等）</span>
+              <input id="sync-include-settings" type="checkbox" class="switch" />
+            </div>
+
+            <div class="sync-actions-bar">
+              <button id="btn-sync-save-test" class="btn-primary">保存并立即同步</button>
+              <button id="btn-sync-pull" class="btn-secondary">从云端拉取</button>
+              <button id="btn-sync-push" class="btn-secondary">推送至云端</button>
+              <button id="btn-sync-disconnect" class="btn-danger-ghost">断开同步</button>
+            </div>
+
+            <div id="sync-status-box" class="sync-status-box">
+              <div class="sync-status-line"><strong>同步状态：</strong><span id="sync-detail-msg">尚未配置 GitHub Token</span></div>
+              <div class="sync-status-line"><strong>上次同步：</strong><span id="sync-last-time">—</span></div>
+              <div id="sync-remote-link-wrap" class="sync-status-line" hidden>
+                <strong>云端地址：</strong><a id="sync-remote-link" href="#" target="_blank" rel="noopener">查看云端数据</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sync Tab 2: Cross-Device Pairing (QR Code + Pairing Code) -->
+          <div id="sync-panel-pair" class="sync-panel" hidden>
+            <div class="info-callout">
+              在电脑配置好 GitHub 同步后，可直接用手机/平板扫码或粘贴配对码，<strong>2 秒完成多端互通</strong>（无需在手机上手动输入 Token）。二维码完全在本地浏览器生成，不联网上传。
+            </div>
+            <div class="pair-section">
+              <h4>1. 导出当前配置到其他设备</h4>
+              <div id="pair-export-empty" class="muted-text">请先在「账号与同步」中配置并保存 GitHub Token。</div>
+              <div id="pair-export-ready" hidden>
+                <div class="qr-container">
+                  <div id="pair-qr-svg" class="qr-box"></div>
+                  <p class="muted-text small">使用手机或平板相机扫描二维码，即可打开阅读器并自动导入同步配置</p>
+                </div>
+                <div class="pair-btn-row">
+                  <button id="btn-copy-pair-code" class="btn-secondary">复制配对码</button>
+                  <button id="btn-copy-pair-url" class="btn-secondary">复制配对链接</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pair-section">
+              <h4>2. 导入来自其他设备的配对码</h4>
+              <textarea id="pair-import-input" rows="3" placeholder="粘贴从电脑复制的配对码（GZR-SYNC-...）或配对链接"></textarea>
+              <button id="btn-import-pair" class="btn-primary" style="margin-top:8px">导入并立即同步</button>
+            </div>
+          </div>
+
+          <!-- Sync Tab 3: Local JSON Backup -->
+          <div id="sync-panel-backup" class="sync-panel" hidden>
+            <div class="info-callout">
+              即使不配置 GitHub 同步，您也可以随时将阅读进度、书签、划线笔记和统计数据导出为本地 JSON 文件，或从文件恢复。
+            </div>
+            <div class="pair-btn-row">
+              <button id="btn-export-json" class="btn-primary">导出本地备份 (.json)</button>
+              <label class="btn-secondary file-btn">
+                导入备份文件
+                <input id="input-import-json" type="file" accept=".json,application/json" hidden />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Book Info, Stats & Offline Cache Modal -->
+    <div id="modal-info" class="modal" role="dialog" aria-modal="true" aria-label="书籍详情与统计" hidden>
+      <div class="modal-card modal-large">
+        <div class="modal-header">
+          <h3>书籍详情与阅读数据</h3>
+          <button class="icon-btn small drawer-close" data-close="modal-info" aria-label="关闭">✕</button>
+        </div>
+        <div class="modal-body info-modal-body">
+          <div class="book-hero">
+            <div class="book-cover-card">
+              <div class="cover-border">
+                <div class="cover-seal">蛊真人</div>
+                <div class="cover-author">蛊真人 · 著</div>
+              </div>
+            </div>
+            <div class="book-hero-details">
+              <h2 id="info-title">蛊真人</h2>
+              <p id="info-meta-line" class="muted-text"></p>
+              <div id="info-synopsis" class="book-synopsis"></div>
+              <div id="info-notes" class="book-notes"></div>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-value" id="stat-progress">0%</span>
+              <span class="stat-label">全书进度</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value" id="stat-read-chapters">0</span>
+              <span class="stat-label">已读章节</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value" id="stat-total-time">0 分钟</span>
+              <span class="stat-label">累计阅读时长</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value" id="stat-bookmarks">0</span>
+              <span class="stat-label">书签与笔记</span>
+            </div>
+          </div>
+
+          <div class="offline-card">
+            <div class="offline-header">
+              <div>
+                <h4>离线阅读缓存（PWA）</h4>
+                <p id="offline-status-text" class="muted-text small">缓存小说分片至本机后，断网（地铁/飞行模式）也能完整畅读。</p>
+              </div>
+              <div class="offline-actions">
+                <button id="btn-cache-volume" class="btn-secondary">缓存当前卷</button>
+                <button id="btn-cache-all" class="btn-primary">缓存全书</button>
+                <button id="btn-cache-clear" class="btn-danger-ghost">清空缓存</button>
+              </div>
+            </div>
+            <div id="offline-progress-wrap" class="search-progress-wrap" hidden>
+              <div class="progress-bar-bg"><div id="offline-progress-fill" class="progress-bar-fill"></div></div>
+              <div class="search-progress-meta">
+                <span id="offline-progress-text">正在缓存…</span>
+                <button id="btn-cancel-cache" class="text-btn danger">取消</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="shortcuts-card desktop-only">
+            <h4>键盘快捷键</h4>
+            <div class="shortcuts-grid">
+              <span><kbd>←</kbd> / <kbd>→</kbd> 上/下一章（或翻页）</span>
+              <span><kbd>T</kbd> 目录与书签</span>
+              <span><kbd>S</kbd> 排版设置</span>
+              <span><kbd>F</kbd> 搜索内容</span>
+              <span><kbd>B</kbd> 切换本章书签</span>
+              <span><kbd>D</kbd> 日间/夜间切换</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Note Editor Modal -->
+    <div id="modal-note" class="modal" role="dialog" aria-modal="true" aria-label="编辑段落笔记" hidden>
+      <div class="modal-card modal-small">
+        <div class="modal-header">
+          <h3>段落笔记</h3>
+          <button class="icon-btn small drawer-close" data-close="modal-note" aria-label="关闭">✕</button>
+        </div>
+        <div class="modal-body">
+          <blockquote id="note-quote" class="note-quote"></blockquote>
+          <textarea id="note-textarea" rows="4" placeholder="写下你的批注、感悟或伏笔记录…"></textarea>
+          <div class="modal-footer-actions">
+            <button id="btn-delete-note" class="btn-danger-ghost">删除笔记</button>
+            <button id="btn-save-note" class="btn-primary">保存笔记</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sync Conflict Banner / Toast -->
+    <div id="sync-conflict-banner" class="conflict-banner" hidden>
+      <div class="conflict-text">
+        <strong id="conflict-title">发现云端更新进度</strong>
+        <span id="conflict-desc"></span>
+      </div>
+      <div class="conflict-actions">
+        <button id="btn-conflict-accept" class="btn-primary small">立即跳转</button>
+        <button id="btn-conflict-dismiss" class="btn-secondary small">保留当前</button>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="./js/app.js?v=__BUILD_VERSION__"></script>
+</body>
+</html>

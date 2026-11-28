@@ -1,0 +1,25 @@
+{
+  "name": "蛊真人 · 在线阅读器",
+  "short_name": "蛊真人",
+  "description": "《蛊真人》纯静态多端阅读器，支持桌面、手机、平板舒适阅读与 GitHub 云同步",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f1e6",
+  "theme_color": "#f6f1e6",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

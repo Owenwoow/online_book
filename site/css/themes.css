@@ -1,0 +1,164 @@
+/* Curated Reading Themes for 《蛊真人》 */
+:root {
+  /* Typography defaults (overridden dynamically by user settings) */
+  --reader-font-size: 19px;
+  --reader-line-height: 1.85;
+  --reader-para-spacing: 0.85em;
+  --reader-max-width: 760px;
+  --reader-indent: 2em;
+  --reader-text-align: justify;
+  --reader-font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --ui-font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+
+  /* Radii & Motion */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layout metrics */
+  --top-bar-h: 54px;
+  --bottom-bar-h: 108px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+/* 1. 宣纸 (Paper - Default) */
+html[data-theme="paper"] {
+  --bg-page: #f6f1e6;
+  --bg-surface: #efe8d8;
+  --bg-elevated: #faf6ee;
+  --bg-hover: rgba(94, 72, 48, 0.08);
+  --bg-active: rgba(158, 68, 49, 0.12);
+  --text-primary: #2d261f;
+  --text-secondary: #5c5044;
+  --text-muted: #8a7c6c;
+  --border-color: rgba(84, 65, 45, 0.14);
+  --accent: #9e4431;
+  --accent-hover: #833424;
+  --accent-contrast: #fffaf5;
+  --shadow-lg: 0 14px 40px rgba(45, 34, 22, 0.16);
+  --shadow-sm: 0 4px 14px rgba(45, 34, 22, 0.08);
+  --hl-gold: rgba(217, 165, 32, 0.24);
+  --hl-jade: rgba(46, 139, 87, 0.2);
+  --hl-crimson: rgba(185, 68, 52, 0.2);
+  --hl-violet: rgba(128, 82, 160, 0.2);
+  color-scheme: light;
+}
+
+/* 2. 素白 (Light) */
+html[data-theme="light"] {
+  --bg-page: #f8f9fb;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-hover: rgba(15, 23, 42, 0.06);
+  --bg-active: rgba(45, 106, 79, 0.12);
+  --text-primary: #1f2328;
+  --text-secondary: #4d5560;
+  --text-muted: #818b98;
+  --border-color: rgba(15, 23, 42, 0.1);
+  --accent: #2d6a4f;
+  --accent-hover: #1f513b;
+  --accent-contrast: #ffffff;
+  --shadow-lg: 0 14px 40px rgba(15, 23, 42, 0.14);
+  --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.07);
+  --hl-gold: rgba(234, 179, 8, 0.26);
+  --hl-jade: rgba(34, 197, 94, 0.2);
+  --hl-crimson: rgba(239, 68, 68, 0.18);
+  --hl-violet: rgba(139, 92, 246, 0.18);
+  color-scheme: light;
+}
+
+/* 3. 护眼青 (Sage) */
+html[data-theme="sage"] {
+  --bg-page: #e5efe4;
+  --bg-surface: #dce8db;
+  --bg-elevated: #edf5ec;
+  --bg-hover: rgba(30, 58, 38, 0.08);
+  --bg-active: rgba(43, 110, 82, 0.14);
+  --text-primary: #1e2f23;
+  --text-secondary: #425a48;
+  --text-muted: #6c8372;
+  --border-color: rgba(30, 62, 40, 0.14);
+  --accent: #2b6e52;
+  --accent-hover: #21563f;
+  --accent-contrast: #f4faf4;
+  --shadow-lg: 0 14px 40px rgba(20, 44, 28, 0.16);
+  --shadow-sm: 0 4px 14px rgba(20, 44, 28, 0.08);
+  --hl-gold: rgba(202, 152, 22, 0.24);
+  --hl-jade: rgba(38, 128, 86, 0.22);
+  --hl-crimson: rgba(190, 72, 60, 0.2);
+  --hl-violet: rgba(124, 78, 156, 0.2);
+  color-scheme: light;
+}
+
+/* 4. 羊皮暖黄 (Amber) */
+html[data-theme="amber"] {
+  --bg-page: #f2e4c8;
+  --bg-surface: #e9d7b5;
+  --bg-elevated: #f7ecd6;
+  --bg-hover: rgba(82, 56, 26, 0.08);
+  --bg-active: rgba(162, 75, 38, 0.14);
+  --text-primary: #372818;
+  --text-secondary: #624b33;
+  --text-muted: #8f7455;
+  --border-color: rgba(88, 60, 28, 0.16);
+  --accent: #a24b26;
+  --accent-hover: #83391a;
+  --accent-contrast: #fff8ee;
+  --shadow-lg: 0 14px 40px rgba(58, 38, 18, 0.18);
+  --shadow-sm: 0 4px 14px rgba(58, 38, 18, 0.09);
+  --hl-gold: rgba(210, 146, 18, 0.28);
+  --hl-jade: rgba(48, 128, 82, 0.22);
+  --hl-crimson: rgba(182, 62, 46, 0.22);
+  --hl-violet: rgba(128, 72, 148, 0.2);
+  color-scheme: light;
+}
+
+/* 5. 深墨夜读 (Dark) */
+html[data-theme="dark"] {
+  --bg-page: #17191e;
+  --bg-surface: #1f2229;
+  --bg-elevated: #252932;
+  --bg-hover: rgba(255, 255, 255, 0.07);
+  --bg-active: rgba(208, 122, 92, 0.18);
+  --text-primary: #c9ced8;
+  --text-secondary: #98a0b0;
+  --text-muted: #6c7484;
+  --border-color: rgba(255, 255, 255, 0.09);
+  --accent: #d07a5c;
+  --accent-hover: #e08d70;
+  --accent-contrast: #16181d;
+  --shadow-lg: 0 16px 46px rgba(0, 0, 0, 0.55);
+  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --hl-gold: rgba(234, 179, 8, 0.24);
+  --hl-jade: rgba(52, 211, 153, 0.2);
+  --hl-crimson: rgba(248, 113, 113, 0.22);
+  --hl-violet: rgba(167, 139, 250, 0.24);
+  color-scheme: dark;
+}
+
+/* 6. 纯黑 OLED (OLED) */
+html[data-theme="oled"] {
+  --bg-page: #07080a;
+  --bg-surface: #111317;
+  --bg-elevated: #171a20;
+  --bg-hover: rgba(255, 255, 255, 0.07);
+  --bg-active: rgba(196, 122, 92, 0.18);
+  --text-primary: #abb2bf;
+  --text-secondary: #7e8696;
+  --text-muted: #565d6b;
+  --border-color: rgba(255, 255, 255, 0.08);
+  --accent: #c47a5c;
+  --accent-hover: #d68b6d;
+  --accent-contrast: #08090b;
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.78);
+  --shadow-sm: 0 4px 18px rgba(0, 0, 0, 0.55);
+  --hl-gold: rgba(217, 165, 32, 0.22);
+  --hl-jade: rgba(46, 184, 130, 0.2);
+  --hl-crimson: rgba(220, 88, 88, 0.22);
+  --hl-violet: rgba(154, 120, 232, 0.22);
+  color-scheme: dark;
+}
